@@ -169,132 +169,214 @@ def run_agent(history: list[dict]):
 
 
 # ----------------------------------------------------------------------------
-# Styling
+# Styling: dark "night" frame (sidebar + masthead) around a light "day" canvas
 # ----------------------------------------------------------------------------
 
 CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700&display=swap');
 
 :root {
-  --mist: #EAF0F3;
-  --paper: #FFFFFF;
-  --ink: #12263A;
-  --ink-soft: #4A6075;
-  --line: #C9D6DE;
-  --teal: #0B6E6E;
-  --amber: #F4B400;
+  /* Day (main canvas) */
+  --day-bg: #F1F5F9;
+  --day-card: #FFFFFF;
+  --day-line: #D8E1EA;
+  --day-ink: #0F1E33;
+  --day-soft: #5B6E85;
+
+  /* Night (sidebar + masthead) */
+  --night-bg: #0B1626;
+  --night-card: #12223A;
+  --night-line: #243A58;
+  --night-ink: #E8EEF6;
+  --night-soft: #93A9C2;
+
+  /* Accents */
+  --sky: #3B82F6;
+  --sky-light: #7DB4FF;
+  --sun: #FBBF24;
 }
 
-#MainMenu, footer, header[data-testid="stHeader"] { visibility: hidden; height: 0; }
+/* Hide Streamlit chrome, keep the sidebar toggle reachable */
+#MainMenu, footer, [data-testid="stToolbar"], [data-testid="stDecoration"] { visibility: hidden; }
+header[data-testid="stHeader"] { background: transparent; }
 
 .stApp {
-  background: var(--mist);
-  color: var(--ink);
-  font-family: 'Instrument Sans', system-ui, sans-serif;
+  background:
+    radial-gradient(1100px 520px at 85% -8%, rgba(251,191,36,0.20), rgba(251,191,36,0) 60%),
+    radial-gradient(900px 600px at 0% 0%, rgba(59,130,246,0.22), rgba(59,130,246,0) 60%),
+    linear-gradient(180deg, #DDE8F6 0%, #E8EFF8 40%, #F1F5F9 100%);
+  background-attachment: fixed;
+  color: var(--day-ink);
+  font-family: 'Manrope', system-ui, sans-serif;
 }
-.stApp p, .stApp li, .stApp label, [data-testid="stMarkdownContainer"] { color: var(--ink); }
-.stApp a { color: var(--teal); }
+.stApp p, .stApp li, .stApp label, [data-testid="stMarkdownContainer"] { color: var(--day-ink); }
+.stApp a { color: #1D5FD1; }
 
-.block-container { padding-top: 2rem; max-width: 880px; }
+.block-container { padding-top: 2.6rem; max-width: 880px; }
 
-/* Masthead */
+/* ---------- Masthead (dark) ---------- */
 .masthead {
-  background: var(--ink);
-  border-radius: 14px;
-  padding: 1.6rem 1.8rem;
-  margin-bottom: 1.4rem;
-  border-bottom: 5px solid var(--amber);
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 94% -10%, rgba(251,191,36,0.42) 0%, rgba(251,191,36,0) 42%),
+    radial-gradient(circle at 70% 120%, rgba(59,130,246,0.30) 0%, rgba(59,130,246,0) 50%),
+    var(--night-bg);
+  border-radius: 18px;
+  padding: 1.7rem 1.9rem;
+  margin-bottom: 1.5rem;
 }
 .masthead h1 {
-  font-family: 'Bricolage Grotesque', sans-serif;
-  font-weight: 800;
-  font-size: 2.3rem;
+  font-family: 'Sora', sans-serif;
+  font-weight: 700;
+  font-size: 2.2rem;
   letter-spacing: -0.02em;
   margin: 0;
+  padding: 0;
   color: #FFFFFF;
 }
 .masthead p {
-  margin: 0.35rem 0 0;
-  color: #B9C9D6 !important;
+  margin: 0.4rem 0 0;
+  color: var(--night-soft) !important;
   font-size: 1.02rem;
 }
 
-/* Sidebar */
+/* ---------- Sidebar (dark) ---------- */
 section[data-testid="stSidebar"] {
-  background: #DCE6EC;
-  border-right: 1px solid var(--line);
+  background: var(--night-bg);
+  border-right: 1px solid var(--night-line);
 }
 section[data-testid="stSidebar"] h3 {
-  font-family: 'Bricolage Grotesque', sans-serif;
-  color: var(--ink);
+  font-family: 'Sora', sans-serif;
+  font-weight: 700;
+  color: #FFFFFF;
   margin-bottom: 0.2rem;
 }
+section[data-testid="stSidebar"] p,
+section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] { color: var(--night-ink); }
+section[data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { color: var(--night-soft); }
+section[data-testid="stSidebar"] hr { border-color: var(--night-line); }
+
+/* Sidebar inputs */
+section[data-testid="stSidebar"] div[data-baseweb="input"],
+section[data-testid="stSidebar"] div[data-baseweb="base-input"] {
+  background: var(--night-card);
+  border-color: var(--night-line);
+  border-radius: 10px;
+}
+section[data-testid="stSidebar"] input {
+  background: var(--night-card);
+  color: var(--night-ink);
+  -webkit-text-fill-color: var(--night-ink);
+}
+section[data-testid="stSidebar"] input::placeholder { color: var(--night-soft); -webkit-text-fill-color: var(--night-soft); }
+section[data-testid="stSidebar"] div[data-baseweb="input"]:focus-within { border-color: var(--sky-light); }
 
 /* Weather card */
 .wx {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 1rem 1.1rem;
-  margin: 0.8rem 0;
+  background: linear-gradient(155deg, #2B6CD4 0%, #173A6B 55%, #10264A 100%);
+  border: 1px solid #2F4F80;
+  border-radius: 16px;
+  padding: 1.05rem 1.15rem;
+  margin: 0.9rem 0;
+  box-shadow: 0 10px 28px rgba(3, 10, 22, 0.45);
 }
 .wx-top { display: flex; align-items: center; justify-content: space-between; }
-.wx-city { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 1.15rem; color: var(--ink); }
-.wx-desc { color: var(--ink-soft) !important; text-transform: capitalize; font-size: 0.92rem; }
-.wx-temp { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 3rem; line-height: 1; color: var(--ink); }
-.wx-icon { width: 64px; height: 64px; margin: -6px -6px -6px 0; }
-.wx-stats { display: flex; gap: 1.1rem; margin-top: 0.8rem; padding-top: 0.7rem; border-top: 1px solid var(--line); }
-.wx-stat b { display: block; font-size: 0.98rem; color: var(--ink); }
-.wx-stat span { font-size: 0.78rem; color: var(--ink-soft); }
+.wx-city { font-family: 'Sora', sans-serif; font-weight: 600; font-size: 1.08rem; color: #FFFFFF; }
+.wx-desc { color: #C4D6EE !important; text-transform: capitalize; font-size: 0.9rem; }
+.wx-temp { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 3.1rem; line-height: 1; color: #FFFFFF; }
+.wx-icon { width: 68px; height: 68px; margin: -8px -6px -8px 0; }
+.wx-stats { display: flex; gap: 1.1rem; margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px solid rgba(255,255,255,0.18); }
+.wx-stat b { display: block; font-size: 0.97rem; color: #FFFFFF; }
+.wx-stat span { font-size: 0.76rem; color: #B5C9E4; }
 
-/* News list */
+/* News list (sidebar, dark) */
 .news-item {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--teal);
-  border-radius: 8px;
+  background: var(--night-card);
+  border: 1px solid var(--night-line);
+  border-left: 4px solid var(--sky-light);
+  border-radius: 10px;
   padding: 0.65rem 0.8rem;
   margin-bottom: 0.55rem;
 }
-.news-item a { font-weight: 600; text-decoration: none; color: var(--ink) !important; font-size: 0.93rem; line-height: 1.3; }
-.news-item a:hover { color: var(--teal) !important; text-decoration: underline; }
-.news-item p { margin: 0.25rem 0 0; font-size: 0.8rem; color: var(--ink-soft) !important; }
+.news-item a { font-weight: 600; text-decoration: none; color: var(--night-ink) !important; font-size: 0.92rem; line-height: 1.3; }
+.news-item a:hover { color: var(--sun) !important; text-decoration: underline; }
+.news-item p { margin: 0.28rem 0 0; font-size: 0.79rem; color: var(--night-soft) !important; }
 
+/* Notices */
 .notice {
-  background: #FFF4D6; border: 1px solid #E9CF85; border-radius: 8px;
+  background: #FFF3CC; border: 1px solid #EBCF7A; border-radius: 10px;
   padding: 0.6rem 0.8rem; font-size: 0.88rem; color: #5A4500 !important;
 }
+section[data-testid="stSidebar"] .notice {
+  background: #3A2F0C; border-color: #6E5A1B; color: #FCE9A8 !important;
+}
 
-/* Chat */
+/* ---------- Chat (light canvas) ---------- */
 [data-testid="stChatMessage"] {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 0.9rem 1.1rem;
-  margin-bottom: 0.7rem;
+  background: var(--day-card);
+  border: 1px solid var(--day-line);
+  border-radius: 16px;
+  padding: 0.95rem 1.15rem;
+  margin-bottom: 0.75rem;
+  box-shadow: 0 1px 2px rgba(15, 30, 51, 0.04);
 }
-[data-testid="stChatMessage"] p { line-height: 1.55; }
-.chips { margin-top: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+[data-testid="stChatMessage"] p { line-height: 1.6; }
+
+/* Your messages: dark bubble for contrast with the light canvas */
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
+  background: var(--night-bg);
+  border-color: var(--night-bg);
+}
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) p,
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stMarkdownContainer"] {
+  color: #F3F7FC;
+}
+
+.chips { margin-top: 0.55rem; display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .chip {
-  background: #E1F0EF; color: var(--teal); border: 1px solid #B6D8D6;
-  border-radius: 999px; padding: 0.12rem 0.65rem; font-size: 0.78rem; font-weight: 500;
+  background: #E4EEFD; color: #1D4FA8; border: 1px solid #BFD4F6;
+  border-radius: 999px; padding: 0.14rem 0.7rem; font-size: 0.78rem; font-weight: 600;
 }
 
-/* Buttons */
+.try-label { font-family: 'Sora', sans-serif; font-weight: 600; color: var(--day-ink); margin: 0.2rem 0 0.5rem; }
+
+/* ---------- Buttons ---------- */
 .stButton > button {
-  background: var(--paper);
-  color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  font-weight: 500;
-  transition: border-color 0.15s, background 0.15s;
+  background: var(--day-card);
+  color: var(--day-ink);
+  border: 1px solid var(--day-line);
+  border-radius: 10px;
+  font-weight: 600;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
 }
-.stButton > button:hover { border-color: var(--teal); color: var(--teal); background: #F4FAFA; }
-.stButton > button:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+.stButton > button p { color: inherit; }
+.stButton > button:hover { border-color: var(--sky); color: #1D5FD1; background: #F3F8FF; }
+.stButton > button:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 
+section[data-testid="stSidebar"] .stButton > button {
+  background: var(--night-card);
+  color: var(--night-ink);
+  border: 1px solid var(--night-line);
+}
+section[data-testid="stSidebar"] .stButton > button:hover {
+  background: #17304F;
+  border-color: var(--sun);
+  color: var(--sun);
+}
+
+/* Chat input */
 [data-testid="stBottom"] > div { background: transparent; }
-[data-testid="stChatInput"] { border-radius: 12px; }
+[data-testid="stChatInput"] {
+  border-radius: 14px;
+  background: var(--day-card);
+  border: 1px solid var(--day-line);
+}
+[data-testid="stChatInput"]:focus-within { border-color: var(--sky); }
+[data-testid="stChatInput"] textarea { color: var(--day-ink); background: var(--day-card); }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -423,7 +505,7 @@ for message in st.session_state.messages:
 
 # Suggestions on an empty chat
 if not st.session_state.messages:
-    st.markdown("**Try asking**")
+    st.markdown('<div class="try-label">Try asking</div>', unsafe_allow_html=True)
     suggestions = [
         "What's the weather in Paris right now?",
         "Latest news in Tokyo",
