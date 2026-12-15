@@ -1,0 +1,23 @@
+# Core environment and configuration
+python-dotenv>=1.0.1
+pydantic>=2.7.0
+
+# LangChain + agent orchestration
+langchain>=1.0.0
+langchain-core>=1.0.0
+langchain-mistralai>=0.2.0
+langgraph>=1.0.0
+langchain-tavily>=0.2.0
+langchain-google-genai
+langchain-groq
+google-genai
+
+# API integrations
+requests>=2.32.0
+tavily-python
+rich
+
+# Optional web API backend (FastAPI)
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+streamlit 

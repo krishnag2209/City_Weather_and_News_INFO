@@ -1,0 +1,163 @@
+# City Assistant
+
+An AI agent that answers questions about **current weather** and **latest news** for any city. It is built with LangChain, uses Groq's `openai/gpt-oss-120b` model, and calls two tools: OpenWeatherMap for weather and Tavily for news.
+
+The project comes in two versions that share the same agent logic:
+
+| Version | File | Interface |
+|---      | ---   |---        |
+| Without UI | `cli_app.py` | Terminal chat loop |
+| With UI | `app.py` | Streamlit web app |
+
+---
+
+## Features
+
+- Current temperature and conditions for any city (OpenWeatherMap)
+- Latest headlines with links for any city (Tavily search)
+- An agent that decides on its own which tool to call, or both
+- Natural-language questions, such as "Is it warmer in Dubai or Singapore today?"
+
+---
+
+## Tech stack
+
+- Python 3.10+
+- [LangChain](https://python.langchain.com/) (`create_agent`)
+- [Groq](https://groq.com/) LLM via `langchain-groq`
+- [OpenWeatherMap API](https://openweathermap.org/api)
+- [Tavily API](https://tavily.com/)
+- [Streamlit](https://streamlit.io/) (UI version)
+
+---
+
+## Project structure
+
+```
+city-assistant/
+├── cli_app.py          # Version 1: terminal app (no UI)
+├── app.py              # Version 2: Streamlit web app
+├── requirements.txt    # Python dependencies
+├── .env.example        # Template for your API keys
+├── .gitignore          # Keeps .env and other local files out of Git
+└── README.md
+```
+
+---
+
+## Setup
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/<your-username>/city-assistant.git
+cd city-assistant
+```
+
+### 2. Create a virtual environment (recommended)
+
+```bash
+python -m venv venv
+
+# Windows
+venv\Scripts\activate
+
+# macOS / Linux
+source venv/bin/activate
+```
+
+### 3. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Add your API keys
+
+Copy `.env.example` to a new file named `.env` and fill in your keys:
+
+```
+GROQ_API_KEY=your_groq_key
+OPENWEATHER_API_KEY=your_openweather_key
+TAVILY_API_KEY=your_tavily_key
+```
+
+Where to get them:
+
+- Groq: https://console.groq.com/keys
+- OpenWeatherMap: https://home.openweathermap.org/api_keys
+- Tavily: https://app.tavily.com/
+
+> Never commit your `.env` file. It is already listed in `.gitignore`.
+
+---
+
+## Version 1: Without UI (terminal)
+
+All the core logic lives here: the two tools, the LLM setup and the agent. You chat with it in the terminal.
+
+```bash
+python cli_app.py
+```
+
+```
+AI Assistant is ready! Type 'exit' to quit.
+Enter your query: What's the weather in Paris and any news?
+```
+
+Type `exit` to quit.
+
+### How it works
+
+1. `get_weather(city)` calls the OpenWeatherMap API and returns the temperature and a short description.
+2. `get_news(city)` searches Tavily for the latest news and returns three headlines with links.
+3. `create_agent(...)` gives both tools to the Groq model, which decides which tool to call for each question.
+4. The terminal loop sends your question to the agent and prints the final answer.
+
+---
+
+## Version 2: With UI (Streamlit)
+
+The web interface was **built with the help of AI** (Claude). It reuses the same logic as the terminal version and adds a chat screen and a live city dashboard.
+
+```bash
+streamlit run app.py
+```
+
+The app opens at http://localhost:8501.
+
+### UI features
+
+- Chat window with full conversation memory, so follow-up questions work
+- Tool chips under each reply showing which tool the agent used, such as `get_weather(Paris)`
+- **City brief** sidebar with a live weather card (temperature, feels like, humidity, wind) and three clickable headlines
+- Quick city buttons and suggested prompts to get started
+- "Ask the assistant about this city" shortcut
+- Clear messages when an API key is missing or a lookup fails
+- News results cached for 10 minutes to save Tavily calls
+
+---
+
+## Example questions
+
+- What's the weather in Tokyo right now?
+- Latest news in London
+- Give me the weather and news for Berlin
+- Is it warmer in Dubai or Singapore today?
+
+---
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `Error: city not found` | Check the city spelling, or try `City,CountryCode` such as `Springfield,US` |
+| `Invalid API key` for weather | New OpenWeatherMap keys can take up to a couple of hours to activate |
+| `ImportError: create_agent` | Upgrade LangChain: `pip install -U langchain` (version 1.0 or newer) |
+| Missing key banner in the UI | Make sure `.env` is in the same folder as `app.py` |
+
+---
+
+## Author
+
+Built by **Krishna Goyal**. Feel free to open an issue or a pull request.
